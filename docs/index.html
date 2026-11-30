@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="智灵题库是一款面向考证、自学、笔试及教学培训场景的 Windows 本地试题管理与刷题软件，支持题库管理、试题编辑、批量导入导出、组卷练习、答卷记录和数据诊断。">
+  <meta name="keywords" content="智灵题库,试题管理,题库软件,刷题软件,试卷管理,本地题库,Windows刷题">
+  <meta name="author" content="林业福">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="智灵题库 - 本地试题管理与刷题软件">
+  <meta property="og:description" content="整理题库、编辑试题、组卷练习、复习诊断，让个人学习与教学备考更有条理。">
+  <meta property="og:url" content="https://linyfu.github.io/zhilingtiku/">
+  <title>智灵题库 - 本地试题管理与刷题软件</title>
+  <style>
+    :root {
+      --brand: #6A68B0;
+      --brand-dark: #514F96;
+      --ink: #24243a;
+      --muted: #686879;
+      --line: #e9e8f1;
+      --surface: #ffffff;
+      --soft: #f6f5fb;
+      --radius: 20px;
+      --shadow: 0 18px 55px rgba(41, 38, 91, .09);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #fff;
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #aaa7ed; outline-offset: 3px; border-radius: 8px; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(233,232,241,.85);
+    }
+    .nav { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; font-size: 19px; letter-spacing: .02em; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      color: white; font-size: 18px; font-weight: 800;
+      background: linear-gradient(145deg, #8986d0, #57549e);
+      box-shadow: 0 6px 16px rgba(106,104,176,.25);
+    }
+    .navlinks { display: flex; align-items: center; gap: 26px; color: #55556a; font-size: 14px; }
+    .navlinks a:hover { color: var(--brand); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 650;
+      border: 1px solid transparent; transition: .18s ease;
+    }
+    .btn-primary { color: white; background: var(--brand); box-shadow: 0 8px 20px rgba(106,104,176,.22); }
+    .btn-primary:hover { background: var(--brand-dark); transform: translateY(-1px); }
+    .btn-ghost { color: var(--brand-dark); background: white; border-color: #dcdbea; }
+    .btn-ghost:hover { background: var(--soft); }
+    .hero {
+      overflow: hidden; position: relative; padding: 92px 0 82px;
+      background: radial-gradient(ellipse at 82% 20%, rgba(179,174,239,.32), transparent 38%),
+                  radial-gradient(ellipse at 5% 95%, rgba(220,218,249,.5), transparent 34%),
+                  linear-gradient(135deg, #fbfaff, #f5f4fc 60%, #fff);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 56px; }
+    .eyebrow { display: inline-flex; padding: 6px 12px; border-radius: 999px; color: var(--brand-dark); background: #eeedfa; font-size: 13px; font-weight: 700; }
+    h1 { margin: 20px 0 18px; font-size: clamp(38px, 5.2vw, 60px); line-height: 1.16; letter-spacing: -.045em; }
+    .hero p { max-width: 600px; color: var(--muted); font-size: 17px; margin: 0 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .note { margin-top: 18px; color: #777789; font-size: 13px; }
+    .product-visual {
+      padding: 12px; border: 1px solid rgba(106,104,176,.18);
+      border-radius: 24px; background: rgba(255,255,255,.86);
+      box-shadow: var(--shadow);
+    }
+    .carousel {
+      position: relative; overflow: hidden; border-radius: 15px;
+      background: #f4f3fa; border: 1px solid #e8e7f0;
+    }
+    .carousel-track { position: relative; aspect-ratio: 16 / 10; }
+    .carousel-slide {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; object-position: center;
+      opacity: 0; transition: opacity .45s ease;
+      background: #f4f3fa;
+    }
+    .carousel-slide.is-active { opacity: 1; }
+    .carousel-arrow {
+      position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
+      width: 38px; height: 38px; border: 0; border-radius: 50%;
+      color: #fff; background: rgba(36,36,58,.48); cursor: pointer;
+      font-size: 22px; line-height: 1;
+    }
+    .carousel-arrow:hover { background: rgba(81,79,150,.9); }
+    .carousel-arrow.prev { left: 12px; }
+    .carousel-arrow.next { right: 12px; }
+    .carousel-dots {
+      display: flex; justify-content: center; align-items: center;
+      gap: 9px; padding: 13px 8px 5px;
+    }
+    .carousel-dot {
+      width: 8px; height: 8px; padding: 0; border: 0;
+      border-radius: 50%; background: #d5d3e7; cursor: pointer;
+    }
+    .carousel-dot[aria-current="true"] {
+      width: 22px; border-radius: 99px; background: var(--brand);
+    }
+    .shot-caption {
+      padding: 8px 8px 2px; color: var(--muted);
+      text-align: center; font-size: 12px;
+    }
+    section { padding: 82px 0; }
+    .section-head { max-width: 690px; margin: 0 auto 42px; text-align: center; }
+    .section-head h2 { font-size: clamp(27px, 3vw, 36px); line-height: 1.3; margin: 0 0 12px; letter-spacing: -.025em; }
+    .section-head p { margin: 0; color: var(--muted); }
+    .features { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .feature { padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .feature-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: #f0effa; color: var(--brand); font-size: 21px; margin-bottom: 17px; }
+    .feature h3 { margin: 0 0 8px; font-size: 18px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+    .workflow { background: var(--soft); }
+    .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+    .step { padding: 22px; border-radius: 16px; background: white; border: 1px solid #e9e7f3; }
+    .step-num { color: var(--brand); font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+    .step h3 { margin: 8px 0 6px; font-size: 17px; }
+    .step p { color: var(--muted); font-size: 14px; margin: 0; }
+    .privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; align-items: center; }
+    .privacy-panel { padding: 30px; border-radius: 22px; background: linear-gradient(145deg,#f5f4fc,#fbfaff); border: 1px solid #e9e7f5; }
+    .privacy-panel h3 { margin: 0 0 12px; font-size: 23px; }
+    .checklist { display: grid; gap: 12px; padding: 0; margin: 20px 0 0; list-style: none; }
+    .checklist li { display: flex; gap: 10px; color: #55556a; }
+    .check { color: #4c9b76; font-weight: 800; }
+    .requirements { display: grid; gap: 12px; }
+    .req { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .req span:first-child { color: var(--muted); }
+    .cta { padding: 62px 0; background: #292744; color: white; text-align: center; }
+    .cta h2 { margin: 0 0 12px; font-size: clamp(27px,3vw,36px); }
+    .cta p { color: #d0cfe0; margin: 0 0 25px; }
+    .cta .btn-ghost { border-color: #777493; color: white; background: transparent; }
+    footer { padding: 28px 0; color: #777789; font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; }
+    @media (max-width: 820px) {
+      .hero-grid, .privacy-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero { padding: 65px 0; }
+      .product-visual { max-width: 560px; width: 100%; margin: 0 auto; }
+      .features { grid-template-columns: repeat(2,1fr); }
+      .steps { grid-template-columns: repeat(2,1fr); }
+      .navlinks { gap: 14px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 30px, 1120px); }
+      .nav { height: 62px; }
+      .navlinks a:not(.btn) { display: none; }
+      .navlinks .btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
+      .hero { padding: 54px 0; }
+      .hero p { font-size: 15px; }
+      section { padding: 62px 0; }
+      .features, .steps { grid-template-columns: 1fr; }
+      .product-visual { padding: 9px; }
+      .carousel-arrow { width: 32px; height: 32px; font-size: 19px; }
+      .req { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="./" aria-label="智灵题库首页">
+        <span class="logo">智</span><span>智灵题库</span>
+      </a>
+      <nav class="navlinks" aria-label="主导航">
+        <a href="#features">功能</a>
+        <a href="#workflow">使用流程</a>
+        <a href="#about">运行环境</a>
+<a href="user-manual.html">查看用户手册</a>
+        <a class="btn btn-ghost" href="https://github.com/linyfu/zhilingtiku" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+        
+       <h1>用智灵题库搭建个人刷题工作台</h1>
+<p>集中管理各类试题，自由抽取练习卷，自动归集答卷与错题数据，让学习进度一目了然，让每一次练习都转化为自己的认知资产。</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="user-manual.html">查看用户手册 <span>→</span></a>
+            <a class="btn btn-ghost" href="https://github.com/linyfu/zhilingtiku" target="_blank" rel="noopener">查看项目仓库</a>
+          </div>
+          <div class="note">数据保存在用户本机，不上传题库内容至软件服务器。</div>
+        </div>
+        <div class="product-visual" aria-label="智灵题库软件界面截图轮播">
+          <div class="carousel" id="productCarousel">
+            <div class="carousel-track" aria-live="polite">
+              <img class="carousel-slide is-active" src="images/app-overview-1.jpg"
+                   alt="智灵题库软件主界面截图" loading="eager">
+              <img class="carousel-slide" src="images/app-overview-2.jpg"
+                   alt="智灵题库软件题库管理界面截图" loading="lazy">
+              <img class="carousel-slide" src="images/app-overview-3.jpg"
+                   alt="智灵题库软件刷题或试题编辑界面截图" loading="lazy">
+              <button class="carousel-arrow prev" type="button" aria-label="上一张截图">‹</button>
+              <button class="carousel-arrow next" type="button" aria-label="下一张截图">›</button>
+            </div>
+          </div>
+          <div class="carousel-dots" aria-label="选择截图">
+            <button class="carousel-dot" type="button" aria-label="第 1 张截图" aria-current="true"></button>
+            <button class="carousel-dot" type="button" aria-label="第 2 张截图" aria-current="false"></button>
+            <button class="carousel-dot" type="button" aria-label="第 3 张截图" aria-current="false"></button>
+          </div>
+          <div class="shot-caption">智灵题库软件界面 · 自动轮播</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>围绕试题学习的完整流程</h2>
+          <p>从建库、录题、组卷、刷题到答卷记录与质量核查，常用学习操作集中在一个桌面工作台。</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon">▤</div>
+            <h3>题库管理</h3>
+            <p>支持建立多题库与自定义分类，配置封面与简介，支持快速搜索、置顶和收藏。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">✎</div>
+            <h3>试题编辑</h3>
+            <p>灵活维护题型、选项、答案与解析，内置数学、化学及物理公式输入支持。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⇄</div>
+            <h3>批量导入与导出</h3>
+            <p>支持 5 种文件格式的试题集批量导入与导出，方便资料整理与跨端迁移。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">✓</div>
+            <h3>组卷与刷题</h3>
+            <p>按需选择题库和设置练习条件，一键生成试卷、完成作答并即时查看练习结果。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">▧</div>
+            <h3>答卷与随记</h3>
+            <p>留存每次练习的答卷档案，用随记沉淀解题思路、知识点与待入库题目。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⌕</div>
+            <h3>数据概览与诊断</h3>
+            <p>查看题库和答卷统计，检查题库及试题中的缺失或异常数据，并定位问题试题。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>从整理到复习，形成自己的题库</h2>
+          <p>以个人题库为中心，按自己的学习目标组织资料和练习。</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-num">STEP 01</div><h3>建立题库</h3><p>按考试、科目、课程或学习主题建立不同题库。</p></article>
+          <article class="step"><div class="step-num">STEP 02</div><h3>录入试题</h3><p>手动编辑试题，或通过支持的文件格式批量导入。</p></article>
+          <article class="step"><div class="step-num">STEP 03</div><h3>组卷练习</h3><p>选择题库和练习条件，生成试卷并完成答题。</p></article>
+          <article class="step"><div class="step-num">STEP 04</div><h3>查看与诊断</h3><p>回顾答卷记录，检查题库数据，持续整理和完善资料。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap privacy-grid">
+        <div>
+          <span class="eyebrow">本地数据管理</span>
+          <h2 style="font-size:clamp(27px,3vw,36px);line-height:1.3;margin:16px 0 12px;">题库资料保存在自己的电脑上。</h2>
+          <p style="color:var(--muted);margin:0;">智灵题库将数据库和相关数据保存在用户本机，不会把用户的题库内容上传到软件服务器。用户可以使用软件提供的备份功能管理自己的数据。</p>
+          <ul class="checklist">
+            <li><span class="check">✓</span><span>本地保存题库和试题数据</span></li>
+            <li><span class="check">✓</span><span>支持数据备份与还原</span></li>
+            <li><span class="check">✓</span><span>适合建立个人长期积累的试题资料库</span></li>
+          </ul>
+        </div>
+        <div class="privacy-panel">
+          <h3>运行环境</h3>
+          <div class="requirements">
+            <div class="req"><span>操作系统</span><strong>Windows 10 / 11（64 位）</strong></div>
+            <div class="req"><span>处理器</span><strong>i3 及以上</strong></div>
+            <div class="req"><span>内存</span><strong>8 GB 及以上</strong></div>
+            <div class="req"><span>可用磁盘空间</span><strong>500 MB 及以上</strong></div>
+            <div class="req"><span>运行组件</span><strong>Microsoft Edge WebView2</strong></div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:16px 0 0;">以上信息依据《智灵题库用户手册 V1.0.0》。实际发行版本及授权方式以对应发行渠道说明为准。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <h2>开始了解智灵题库</h2>
+        <p>查看完整操作说明，了解安装、题库管理、试题编辑和刷题流程。</p>
+        <div class="actions" style="justify-content:center;">
+          <a class="btn btn-primary" href="user-manual.html">阅读用户手册 →</a>
+          <a class="btn btn-ghost" href="https://github.com/linyfu/zhilingtiku" target="_blank" rel="noopener">访问 GitHub 仓库 ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 智灵题库 · 著作权人：林业福</span>
+      <div class="footer-links">
+        <a href="user-manual.html">用户手册</a>
+        <a href="https://github.com/linyfu/zhilingtiku" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const carousel = document.getElementById('productCarousel');
+      if (!carousel) return;
+
+      const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+      const dots = Array.from(document.querySelectorAll('.carousel-dot'));
+      const previous = carousel.querySelector('.carousel-arrow.prev');
+      const next = carousel.querySelector('.carousel-arrow.next');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let activeIndex = 0;
+      let timer = null;
+
+      function showSlide(index) {
+        activeIndex = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('is-active', i === activeIndex);
+          slide.setAttribute('aria-hidden', i === activeIndex ? 'false' : 'true');
+        });
+        dots.forEach((dot, i) => {
+          dot.setAttribute('aria-current', i === activeIndex ? 'true' : 'false');
+        });
+      }
+
+      function stopAutoPlay() {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function startAutoPlay() {
+        stopAutoPlay();
+        if (!reducedMotion) {
+          timer = window.setInterval(() => showSlide(activeIndex + 1), 5000);
+        }
+      }
+
+      previous.addEventListener('click', () => {
+        showSlide(activeIndex - 1);
+        startAutoPlay();
+      });
+      next.addEventListener('click', () => {
+        showSlide(activeIndex + 1);
+        startAutoPlay();
+      });
+      dots.forEach((dot, i) => dot.addEventListener('click', () => {
+        showSlide(i);
+        startAutoPlay();
+      }));
+
+      carousel.addEventListener('mouseenter', stopAutoPlay);
+      carousel.addEventListener('mouseleave', startAutoPlay);
+      carousel.addEventListener('focusin', stopAutoPlay);
+      carousel.addEventListener('focusout', startAutoPlay);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopAutoPlay();
+        else startAutoPlay();
+      });
+
+      showSlide(0);
+      startAutoPlay();
+    })();
+  </script>
+
+</body>
+</html>
